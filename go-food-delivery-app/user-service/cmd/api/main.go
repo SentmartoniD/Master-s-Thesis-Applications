@@ -13,7 +13,7 @@ import (
 func main() {
 	loadAllConfiguration()
 
-	//connectToDatabase()
+	connectToDatabase()
 
 	server.Start()
 }

@@ -2,6 +2,7 @@ package migrations
 
 import (
 	_ "embed"
+	"go-food-delivery-app/user-service/internal/models"
 	"go-food-delivery-app/user-service/internal/platform/database"
 	"go-food-delivery-app/user-service/pkg/logger"
 
@@ -21,7 +22,7 @@ func ExecuteMigrations() (err error) {
 	// AutoMigrate the User model
 	if err := database.DB.
 		AutoMigrate(
-		//&models.User{},
+			&models.User{},
 		); err != nil {
 		logger.Log.Fatal("failed to auto-migrate",
 			zap.Error(err),
