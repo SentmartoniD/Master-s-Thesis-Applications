@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"go-food-delivery-app/auth-service/internal/models"
 	"go-food-delivery-app/auth-service/internal/services"
+	"go-food-delivery-app/auth-service/pkg/jwt"
 	"go-food-delivery-app/auth-service/pkg/logger"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -15,6 +17,7 @@ import (
 type AuthService interface {
 	SignUp(newUserData services.CreateUserData) (string, error)
 	SignIn(email string, password string) (string, error)
+	VerifySessionToken(token string) (*jwt.CustomClaims, error)
 }
 
 type AuthHandler struct {
@@ -86,7 +89,7 @@ func (handler *AuthHandler) SignUpHandler(context *gin.Context) {
 			return
 		}
 
-		context.JSON(http.StatusBadRequest, gin.H{
+		context.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
 		})
 		return
@@ -169,4 +172,44 @@ func (handler *AuthHandler) SignInHandler(context *gin.Context) {
 	log.Info("finished")
 
 	context.JSON(http.StatusOK, response)
+}
+
+func (handler *AuthHandler) ValidateTokenHandler(context *gin.Context) {
+	log := logger.Log.Named("ValidateTokenHandler")
+
+	log.Info("started")
+
+	authHeader := context.GetHeader("Authorization")
+	if authHeader == "" {
+		log.Error("missing authorization header")
+		context.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+
+	jwtToken := strings.TrimPrefix(authHeader, "Bearer ")
+	if jwtToken == authHeader {
+		log.Error("invalid authorization header format")
+		context.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+
+	claims, err := handler.authService.VerifySessionToken(jwtToken)
+	if err != nil {
+		log.Error("invalid jwt token")
+		context.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+
+	// context.Header("X-User-Id", claims.UserID)
+	// context.Header("X-User-Email", claims.Email)
+	// context.Header("X-User-Role", string(claims.UserRole))
+
+	log.Info("token verified successfully",
+		zap.String("user_id", claims.Email),
+		zap.String("email", claims.Role),
+	)
+
+	log.Info("finished")
+
+	context.Status(http.StatusOK)
 }

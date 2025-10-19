@@ -2,9 +2,6 @@ package models
 
 import (
 	"time"
-
-	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type UserRole string
@@ -24,12 +21,13 @@ type UserCredentials struct {
 	Password string
 }
 
-func (c *UserCredentials) BeforeCreate(tx *gorm.DB) error {
-	if c.ID == "" {
-		c.ID = uuid.New().String()
-	}
-	return nil
-}
+// func (c *UserCredentials) BeforeCreate(tx *gorm.DB) error {
+// 	if c.ID == "" {
+// 		id, _ := crypto.UUID()
+// 		c.ID = id
+// 	}
+// 	return nil
+// }
 
 func (UserCredentials) TableName() string {
 	return "user_credentials"

@@ -20,5 +20,5 @@ func SetupRouter(router *gin.Engine) {
 	authRouter := routerV1.Group("auth")
 	authRouter.POST("signup", authHandler.SignUpHandler)
 	authRouter.POST("signin", authHandler.SignInHandler)
-
+	authRouter.GET("verify", authHandler.ValidateTokenHandler)
 }

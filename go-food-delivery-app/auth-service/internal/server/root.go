@@ -15,8 +15,7 @@ import (
 )
 
 var (
-	//ip         = net.IPv4(127, 0, 0, 1)
-	ip         = net.IPv4(0, 0, 0, 0)
+	ip         = net.IPv4(127, 0, 0, 1)
 	port       = 8000
 	httpServer *http.Server
 )
