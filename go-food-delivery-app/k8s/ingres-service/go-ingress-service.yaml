@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: go-ingress-service
+  name: go-public-ingress-service
   annotations:
     nginx.ingress.kubernetes.io/use-regex: 'true'
 spec:
@@ -10,11 +10,35 @@ spec:
     - host: go-food-delivery-app.com
       http:
         paths:
-          # Public routes (no authentication needed)
+          # Public routes - no authentication required
           - path: /api/v1/auth/(signup|signin)
             pathType: ImplementationSpecific
             backend:
               service:
                 name: go-auth-service
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: go-protected-ingress-service
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: 'true'
+    nginx.ingress.kubernetes.io/auth-url: "http://go-auth-service.default.svc.cluster.local/api/v1/auth/verify"
+    nginx.ingress.kubernetes.io/auth-method: "GET"
+    #nginx.ingress.kubernetes.io/auth-response-headers: "X-User-Id,X-User-Email,X-User-Role"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: go-food-delivery-app.com
+      http:
+        paths:
+          # Protected routes - authentication required
+          - path: /api/v1/users(/.*)?
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: go-user-service
                 port:
                   number: 80

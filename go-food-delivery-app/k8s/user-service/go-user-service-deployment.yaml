@@ -1,0 +1,71 @@
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: go-user-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: go-user-service
+  template:
+    metadata:
+      labels:
+        app: go-user-service
+    spec:
+      containers:
+        - name: go-user-service
+          image: denisssssss/go-user-service:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVER_IP
+              valueFrom:
+                configMapKeyRef:
+                  name: go-user-service-config
+                  key: SERVER_IP
+            - name: SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: go-user-service-config
+                  key: SERVER_PORT
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: go-user-service-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: go-user-service-config
+                  key: DB_PORT
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: go-user-service-config
+                  key: DB_NAME
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: go-user-service-config
+                  key: DB_USER
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: go-user-service-secret
+                  key: DB_PASS
+---
+# Service - ClusterIP
+apiVersion: v1
+kind: Service
+metadata:
+  name: go-user-service
+spec:
+  type: ClusterIP
+  selector:
+    app: go-user-service
+  ports:
+    - name: go-user-service
+      protocol: TCP
+      port: 80
+      targetPort: 8000
